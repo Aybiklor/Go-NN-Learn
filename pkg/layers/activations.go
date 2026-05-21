@@ -1,6 +1,8 @@
 package layers
 
 import (
+	"math"
+
 	"github.com/Hirogava/Go-NN-Learn/pkg/autograd"
 	"github.com/Hirogava/Go-NN-Learn/pkg/tensor/graph"
 )
@@ -128,3 +130,11 @@ func (l *SoftmaxLayer) Forward(x *graph.Node) *graph.Node {
 func (l *SoftmaxLayer) Params() []*graph.Node { return nil }
 func (l *SoftmaxLayer) Train()                {}
 func (l *SoftmaxLayer) Eval()                 {}
+
+func sigmoid(x float64) float64 {
+	return 1.0 / (1.0 + math.Exp(-x))
+}
+
+func tanh(x float64) float64 {
+	return math.Tanh(x)
+}

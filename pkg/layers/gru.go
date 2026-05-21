@@ -71,7 +71,7 @@ func (g *GRU) GetHiddenState() *tensor.Tensor { return g.hiddenState }
 
 func (g *GRU) SetHiddenState(h *tensor.Tensor) { g.hiddenState = h }
 
-func (g *GRU) GetInputSize() int  { return g.inputSize }
+func (g *GRU) GetInputSize() int { return g.inputSize }
 
 func (g *GRU) GetHiddenSize() int { return g.hiddenSize }
 
@@ -84,8 +84,8 @@ type gruStepCache struct {
 }
 
 type gruOp struct {
-	x     *graph.Node
-	gru   *GRU
+	x       *graph.Node
+	gru     *GRU
 	hStates []*tensor.Tensor
 	steps   []*gruStepCache
 }
@@ -249,8 +249,6 @@ func (op *gruOp) Backward(gradOutput *tensor.Tensor) {
 	accumulate(g.biases[1], dbhh)
 	accumulate(op.x, dx)
 }
-
-func sigmoid(v float64) float64 { return 1 / (1 + math.Exp(-v)) }
 
 func splitGates(gates *tensor.Tensor, h int) (r, z, n *tensor.Tensor) {
 	b := gates.Shape[0]

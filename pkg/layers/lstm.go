@@ -24,10 +24,10 @@ type LSTMCell struct {
 
 // lstmStepState кэш промежуточных значений одного шага для BPTT.
 type lstmStepState struct {
-	i, f, g, o       *tensor.Tensor
-	c, h             *tensor.Tensor
-	tanhC            *tensor.Tensor
-	hPrev, cPrev     *tensor.Tensor
+	i, f, g, o   *tensor.Tensor
+	c, h         *tensor.Tensor
+	tanhC        *tensor.Tensor
+	hPrev, cPrev *tensor.Tensor
 }
 
 // NewLSTMCell создаёт ячейку LSTM для заданного набора весов.
@@ -183,10 +183,10 @@ func (l *LSTM) IsBidirectional() bool { return l.bidirectional }
 
 // lstmOp хранит состояние для BPTT.
 type lstmOp struct {
-	x       *graph.Node
-	lstm    *LSTM
-	fwd     *lstmBPTTCache
-	bwd     *lstmBPTTCache
+	x    *graph.Node
+	lstm *LSTM
+	fwd  *lstmBPTTCache
+	bwd  *lstmBPTTCache
 }
 
 type lstmBPTTCache struct {
@@ -511,10 +511,6 @@ func sigmoidTensor(t *tensor.Tensor) *tensor.Tensor {
 
 func tanhTensor(t *tensor.Tensor) *tensor.Tensor {
 	return tensor.Apply(t, math.Tanh)
-}
-
-func sigmoid(x float64) float64 {
-	return 1.0 / (1.0 + math.Exp(-x))
 }
 
 func sigmoidGradFromOutput(out, dOut *tensor.Tensor) *tensor.Tensor {
