@@ -1,7 +1,6 @@
 package showcase_test
 
 import (
-	"fmt"
 	"strings"
 	"testing"
 
@@ -9,124 +8,196 @@ import (
 )
 
 func TestMessageClassification(t *testing.T) {
-	trainTexts := []string{
-		"win free iphone now",
-		"claim your money prize",
-		"cheap pills buy now",
-		"limited time offer",
-		"earn money from home",
-		"click here to win",
+	printHeader("ТЕСТ 2 — КЛАССИФИКАЦИЯ СООБЩЕНИЙ (SPAM DETECTOR)")
 
-		"i need help with account",
-		"please reset password",
-		"my order is missing",
-		"application keeps crashing",
-		"cannot login to system",
-		"payment was declined",
+	texts := []string{
+		// spam
+		"win free iphone click now",
+		"claim money prize urgent",
+		"free bonus casino win",
+		"easy money online fast",
+		"loan approved instant click",
+		"winner reward claim now",
+		"free gift limited offer",
+		"urgent prize click here",
+		"earn money quick online",
+		"bonus reward no payment",
 
-		"hello how are you",
-		"good morning",
-		"hi nice to meet you",
-		"welcome aboard",
-		"good evening",
-		"hey what is up",
+		// ham
+		"team meeting tomorrow",
+		"please review attached report",
+		"deployment successful staging environment",
+		"project update from manager",
+		"call client at noon",
+		"send final presentation",
+		"sprint planning monday",
+		"code review completed",
+		"please update documentation",
+		"meeting moved to friday",
 	}
 
-	trainLabels := []string{
-		"spam", "spam", "spam", "spam", "spam", "spam",
-		"support", "support", "support", "support", "support", "support",
-		"greeting", "greeting", "greeting", "greeting", "greeting", "greeting",
-	}
+	labels := []string{
+		"spam", "spam", "spam", "spam", "spam",
+		"spam", "spam", "spam", "spam", "spam",
 
-	testTexts := []string{
-		"win money now",
-		"please help me login",
-		"hello good morning",
-		"cheap discount pills",
-		"my account does not work",
-		"hi how are you",
-	}
-
-	testLabels := []string{
-		"spam",
-		"support",
-		"greeting",
-		"spam",
-		"support",
-		"greeting",
+		"ham", "ham", "ham", "ham", "ham",
+		"ham", "ham", "ham", "ham", "ham",
 	}
 
 	cfg := api.DefaultTrainConfig()
-	cfg.Epochs = 40
-	cfg.BatchSize = 4
-	cfg.HiddenDim = 64
-	cfg.LearningRate = 0.003
+	cfg.Epochs = 60
+	cfg.HiddenDim = 48
+	cfg.LearningRate = 0.005
 	cfg.Seed = 42
 
-	var logs strings.Builder
+	var finalAcc float64
 
-	clf := api.NewTextClassifier(cfg, func(e api.FitEvent) {
-		if (e.Epoch+1)%10 == 0 || e.Epoch == 0 {
-			fmt.Fprintf(&logs,
-				"epoch %02d/%d | loss=%.4f | acc=%.2f\n",
-				e.Epoch+1,
-				e.Epochs,
-				e.Loss,
-				e.Accuracy,
-			)
-		}
-	})
+	clf := api.NewTextClassifier(
+		cfg,
+		func(e api.FitEvent) {
+			finalAcc = e.Accuracy
 
-	t.Log("════════════════════════════════════")
-	t.Log(" MESSAGE CLASSIFICATION SHOWCASE")
-	t.Log(" spam | support | greeting")
-	t.Log("════════════════════════════════════")
-
-	if err := clf.Fit(trainTexts, trainLabels); err != nil {
-		t.Fatal(err)
-	}
-
-	t.Log(logs.String())
-
-	preds, err := clf.Predict(testTexts)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	probas, err := clf.PredictProba(testTexts)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	correct := 0
-
-	for i := range testTexts {
-		maxProb := 0.0
-		for _, p := range probas[i] {
-			if p > maxProb {
-				maxProb = p
+			if (e.Epoch+1)%15 == 0 || e.Epoch == 0 {
+				printProgress(
+					e.Epoch+1,
+					e.Epochs,
+					e.Loss,
+					e.Accuracy,
+				)
 			}
-		}
+		},
+	)
 
-		mark := "✗"
-		if preds[i] == testLabels[i] {
-			mark = "✓"
-			correct++
-		}
+	printSuccess("Обучение антиспам-модели...")
 
-		t.Logf("%s %-30s -> %-10s (%.1f%%)",
-			mark,
-			testTexts[i],
-			preds[i],
-			maxProb*100,
+	if err := clf.Fit(texts, labels); err != nil {
+		t.Fatalf(
+			"ошибка обучения: %v",
+			err,
 		)
 	}
 
-	acc := float64(correct) / float64(len(testTexts))
+	printSeparator()
 
-	t.Logf("FINAL ACCURACY: %.2f%%", acc*100)
+	t.Logf(
+		"\n📊 Финальная accuracy: %.2f%%",
+		finalAcc*100,
+	)
 
-	if acc < 0.75 {
-		t.Fatalf("accuracy too low: %.2f", acc)
+	inbox := []struct {
+		message string
+		want    string
+	}{
+		{
+			"free money click now urgent",
+			"spam",
+		},
+		{
+			"team sync tomorrow at 10",
+			"ham",
+		},
+		{
+			"claim reward winner",
+			"spam",
+		},
+		{
+			"please review latest report",
+			"ham",
+		},
+		{
+			"limited offer free prize",
+			"spam",
+		},
+		{
+			"deployment completed successfully",
+			"ham",
+		},
+	}
+
+	printHeader("ВХОДЯЩИЕ СООБЩЕНИЯ")
+
+	correct := 0
+
+	for _, msg := range inbox {
+
+		pred, err := clf.Predict(
+			[]string{msg.message},
+		)
+		if err != nil {
+			t.Fatalf(
+				"ошибка predict: %v",
+				err,
+			)
+		}
+
+		proba, _ := clf.PredictProba(
+			[]string{msg.message},
+		)
+
+		conf := maxProb(
+			proba[0],
+		)
+
+		ok := pred[0] == msg.want
+		if ok {
+			correct++
+		}
+
+		icon := "📧"
+		label := "ОБЫЧНОЕ"
+
+		if pred[0] == "spam" {
+			icon = "🚫"
+			label = "SPAM"
+		}
+
+		status := "❌"
+		if ok {
+			status = "✅"
+		}
+
+		t.Logf(
+			"\n%s %s Сообщение:",
+			status,
+			icon,
+		)
+
+		t.Logf(
+			"   %q",
+			msg.message,
+		)
+
+		t.Logf(
+			"   ├─ Класс        : %s",
+			label,
+		)
+
+		t.Logf(
+			"   ├─ Предсказание : %s",
+			strings.ToUpper(pred[0]),
+		)
+
+		t.Logf(
+			"   └─ Уверенность  : %s",
+			confidenceBar(conf),
+		)
+	}
+
+	printSeparator()
+
+	acc := float64(correct) /
+		float64(len(inbox))
+
+	t.Logf(
+		"\n🎯 Точность классификации: %.1f%% (%d/%d)",
+		acc*100,
+		correct,
+		len(inbox),
+	)
+
+	if correct < 5 {
+		t.Fatal(
+			"модель классифицирует слишком плохо",
+		)
 	}
 }
