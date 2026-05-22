@@ -250,8 +250,6 @@ func (op *gruOp) Backward(gradOutput *tensor.Tensor) {
 	accumulate(op.x, dx)
 }
 
-func sigmoid(v float64) float64 { return 1 / (1 + math.Exp(-v)) }
-
 func splitGates(gates *tensor.Tensor, h int) (r, z, n *tensor.Tensor) {
 	b := gates.Shape[0]
 	r = gateSlice(gates, b, h, 0)
