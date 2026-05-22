@@ -105,9 +105,7 @@ func TestImageClassification(t *testing.T) {
 		nTest,
 	)
 
-	// ─────────────────────────────────────────────
 	// Модель
-	// ─────────────────────────────────────────────
 
 	dense1 := layers.NewDense(
 		imgSize,
@@ -158,9 +156,7 @@ func TestImageClassification(t *testing.T) {
 		"Обучение модели компьютерного зрения...",
 	)
 
-	// ─────────────────────────────────────────────
 	// TRAIN
-	// ─────────────────────────────────────────────
 
 	for epoch := 0; epoch < epochs; epoch++ {
 
@@ -252,12 +248,10 @@ func TestImageClassification(t *testing.T) {
 	printSeparator()
 
 	printSuccess(
-		"Модель успешно обучена",
+		"Модель успешно обучена ✔",
 	)
 
-	// ─────────────────────────────────────────────
 	// TEST
-	// ─────────────────────────────────────────────
 
 	ctx := autograd.NewGraph()
 	autograd.SetGraph(ctx)
@@ -321,7 +315,7 @@ func TestImageClassification(t *testing.T) {
 	printSeparator()
 
 	t.Logf(
-		"\n🧠 Accuracy модели: %.2f%%",
+		"\n━━━ Accuracy модели: %.2f%%",
 		testAcc.Value()*100,
 	)
 

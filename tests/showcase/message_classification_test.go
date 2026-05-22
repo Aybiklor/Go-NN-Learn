@@ -80,7 +80,7 @@ func TestMessageClassification(t *testing.T) {
 	printSeparator()
 
 	t.Logf(
-		"\n📊 Финальная accuracy: %.2f%%",
+		"\n━━━ Финальная accuracy: %.2f%%",
 		finalAcc*100,
 	)
 
@@ -143,17 +143,17 @@ func TestMessageClassification(t *testing.T) {
 			correct++
 		}
 
-		icon := "📧"
+		icon := "✉"
 		label := "ОБЫЧНОЕ"
 
 		if pred[0] == "spam" {
-			icon = "🚫"
+			icon = "×"
 			label = "SPAM"
 		}
 
-		status := "❌"
+		status := "✘"
 		if ok {
-			status = "✅"
+			status = "ꪜ"
 		}
 
 		t.Logf(
@@ -189,7 +189,7 @@ func TestMessageClassification(t *testing.T) {
 		float64(len(inbox))
 
 	t.Logf(
-		"\n🎯 Точность классификации: %.1f%% (%d/%d)",
+		"\n━━━ Точность классификации: %.1f%% (%d/%d)",
 		acc*100,
 		correct,
 		len(inbox),

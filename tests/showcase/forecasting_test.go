@@ -28,9 +28,7 @@ func TestForecasting(t *testing.T) {
 	xData := tensor.Zeros(nSamples, 1)
 	yData := tensor.Zeros(nSamples, 1)
 
-	// ─────────────────────────────
 	// DATASET (НОРМАЛИЗАЦИЯ + СЕЗОННОСТЬ)
-	// ─────────────────────────────
 	for i := 0; i < nSamples; i++ {
 
 		xRaw := float64(i)
@@ -51,9 +49,7 @@ func TestForecasting(t *testing.T) {
 		yData.Data[i] = y / 4000.0
 	}
 
-	// ─────────────────────────────
 	// MODEL
-	// ─────────────────────────────
 	dense1 := layers.NewDense(1, 32, layers.HeInit(1), layers.ZeroInit())
 	dense2 := layers.NewDense(32, 16, layers.HeInit(32), layers.ZeroInit())
 	dense3 := layers.NewDense(16, 1, layers.XavierInit(16, 1), layers.ZeroInit())
@@ -73,9 +69,7 @@ func TestForecasting(t *testing.T) {
 
 	printSuccess("Обучение модели прогнозирования...")
 
-	// ─────────────────────────────
 	// TRAINING LOOP
-	// ─────────────────────────────
 	for epoch := 0; epoch < epochs; epoch++ {
 
 		loader.Reset()
@@ -128,11 +122,9 @@ func TestForecasting(t *testing.T) {
 	}
 
 	printSeparator()
-	printSuccess("Модель обучена успешно")
+	printSuccess("Модель обучена успешно ✔")
 
-	// ─────────────────────────────
 	// INFERENCE
-	// ─────────────────────────────
 	printHeader("ПРОГНОЗ ПРОДАЖ")
 
 	testMonths := []float64{510, 520, 530, 540, 550}
@@ -165,9 +157,9 @@ func TestForecasting(t *testing.T) {
 
 		totalMAE += diff
 
-		status := "✅"
+		status := "🗹"
 		if diff > 50 {
-			status = "⚠️"
+			status = "☒"
 		}
 
 		t.Logf(
@@ -185,13 +177,11 @@ func TestForecasting(t *testing.T) {
 	mae := totalMAE / float64(len(testMonths))
 
 	t.Logf(
-		"\n📈 Средняя ошибка прогноза (MAE): %.2f",
+		"\n━━━ Средняя ошибка прогноза (MAE): %.2f",
 		mae,
 	)
 
-	// ─────────────────────────────
 	// SAFE THRESHOLD (ДЕМОНСТРАЦИЯ)
-	// ─────────────────────────────
 	if mae > 60 {
 		t.Fatalf("ошибка прогноза слишком большая: %.2f", mae)
 	}

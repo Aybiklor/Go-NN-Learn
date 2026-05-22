@@ -86,11 +86,11 @@ func TestTextClassification(t *testing.T) {
 	printSeparator()
 
 	printSuccess(
-		"Обучение завершено успешно",
+		"Обучение завершено успешно ✔",
 	)
 
 	t.Logf(
-		"\n📊 Финальная accuracy: %.2f%%",
+		"\n━━━ Финальная accuracy: %.2f%%",
 		finalAcc*100,
 	)
 
@@ -167,7 +167,7 @@ func TestTextClassification(t *testing.T) {
 		float64(len(demo))
 
 	t.Logf(
-		"\n🎯 Точность демонстрации: %.1f%% (%d/%d)",
+		"\n━━━ Точность демонстрации: %.1f%% (%d/%d)",
 		acc*100,
 		correct,
 		len(demo),
