@@ -153,7 +153,7 @@ func TestMessageClassification(t *testing.T) {
 
 		status := "✘"
 		if ok {
-			status = "ꪜ"
+			status = "✔"
 		}
 
 		t.Logf(

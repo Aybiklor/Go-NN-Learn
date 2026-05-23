@@ -19,3 +19,7 @@ go test ./tests/showcase -run TestForecasting -v -count=1
 # 4. Классификация изображений (computer vision)
 
 go test ./tests/showcase -run TestImageClassification -v -count=1
+
+# 5. Классификация реальных изображений
+
+go test ./tests/showcase -run TestRealImageClassification -v
